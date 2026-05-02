@@ -11,9 +11,14 @@ function generateClientId() {
 
 async function login() {
     const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
     
     if (!username) {
         showLoginError('请输入用户名');
+        return;
+    }
+    if (!password) {
+        showLoginError('请输入密码');
         return;
     }
 
@@ -23,7 +28,7 @@ async function login() {
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ username })
+            body: JSON.stringify({ username, password })
         });
 
         const data = await response.json();
@@ -39,6 +44,68 @@ async function login() {
     } catch (error) {
         showLoginError('网络错误，请稍后重试');
     }
+}
+
+async function register() {
+    const username = document.getElementById('reg-username').value.trim();
+    const password = document.getElementById('reg-password').value;
+    
+    if (!username) {
+        showRegisterError('请输入用户名');
+        return;
+    }
+    if (username.length < 3 || username.length > 20) {
+        showRegisterError('用户名长度需在3-20个字符之间');
+        return;
+    }
+    if (!password) {
+        showRegisterError('请输入密码');
+        return;
+    }
+    if (password.length < 6) {
+        showRegisterError('密码长度至少为6个字符');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            alert('注册成功，请登录');
+            showLogin();
+        } else {
+            showRegisterError(data.detail || '注册失败');
+        }
+    } catch (error) {
+        showRegisterError('网络错误，请稍后重试');
+    }
+}
+
+function showRegister() {
+    document.getElementById('login-container').style.display = 'none';
+    document.getElementById('register-container').style.display = 'block';
+}
+
+function showLogin() {
+    document.getElementById('register-container').style.display = 'none';
+    document.getElementById('login-container').style.display = 'block';
+}
+
+function showRegisterError(message) {
+    const errorDiv = document.getElementById('register-error');
+    errorDiv.textContent = message;
+    errorDiv.classList.add('show');
+    setTimeout(() => {
+        errorDiv.classList.remove('show');
+    }, 3000);
 }
 
 function showLoginError(message) {

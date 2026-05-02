@@ -254,7 +254,33 @@
             <label for="username">用户名</label>
             <input type="text" id="username" placeholder="请输入用户名" maxlength="20">
         </div>
+        <div class="input-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" placeholder="请输入密码" maxlength="50">
+        </div>
         <button class="btn btn-primary" onclick="login()">登录</button>
+        <div style="text-align: center; margin-top: 15px;">
+            <span>还没有账号？</span>
+            <a href="javascript:void(0)" onclick="showRegister()" style="color: #667eea; cursor: pointer;">立即注册</a>
+        </div>
+    </div>
+
+    <div class="login-container" id="register-container" style="display: none;">
+        <h1>用户注册</h1>
+        <div class="error-message" id="register-error"></div>
+        <div class="input-group">
+            <label for="reg-username">用户名</label>
+            <input type="text" id="reg-username" placeholder="3-20个字符" maxlength="20">
+        </div>
+        <div class="input-group">
+            <label for="reg-password">密码</label>
+            <input type="password" id="reg-password" placeholder="至少6个字符" maxlength="50">
+        </div>
+        <button class="btn btn-primary" onclick="register()">注册</button>
+        <div style="text-align: center; margin-top: 15px;">
+            <span>已有账号？</span>
+            <a href="javascript:void(0)" onclick="showLogin()" style="color: #667eea; cursor: pointer;">立即登录</a>
+        </div>
     </div>
 
     <div class="chat-container" id="chat-container" style="display: none;">

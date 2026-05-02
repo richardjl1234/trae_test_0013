@@ -4,8 +4,11 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from datetime import datetime
 from typing import Dict, List, Optional
+import hashlib
 
 app = FastAPI()
+
+registered_users: Dict[str, str] = {}
 
 class ConnectionManager:
     def __init__(self):
@@ -38,20 +41,55 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode()).hexdigest()
+
 class LoginRequest(BaseModel):
     username: str
+    password: str
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
 
 @app.get("/")
 async def get():
     return FileResponse("frontend/index.html")
 
+@app.post("/api/register")
+async def register(request: RegisterRequest):
+    username = request.username.strip()
+    password = request.password.strip()
+    
+    if not username:
+        raise HTTPException(status_code=400, detail="用户名不能为空")
+    if len(username) < 3 or len(username) > 20:
+        raise HTTPException(status_code=400, detail="用户名长度需在3-20个字符之间")
+    if not password:
+        raise HTTPException(status_code=400, detail="密码不能为空")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="密码长度至少为6个字符")
+    if username in registered_users:
+        raise HTTPException(status_code=400, detail="用户名已存在")
+    
+    registered_users[username] = hash_password(password)
+    return {"status": "success", "message": "注册成功"}
+
 @app.post("/api/login")
 async def login(request: LoginRequest):
-    if not request.username or len(request.username.strip()) == 0:
-        raise HTTPException(status_code=400, detail="用户名不能为空")
-    if request.username in manager.get_online_users():
-        raise HTTPException(status_code=400, detail="用户名已被使用")
-    return {"status": "success", "username": request.username}
+    username = request.username.strip()
+    password = request.password.strip()
+    
+    if not username or not password:
+        raise HTTPException(status_code=400, detail="用户名和密码不能为空")
+    if username not in registered_users:
+        raise HTTPException(status_code=400, detail="用户名不存在")
+    if registered_users[username] != hash_password(password):
+        raise HTTPException(status_code=400, detail="密码错误")
+    if username in manager.get_online_users():
+        raise HTTPException(status_code=400, detail="用户已在线")
+    
+    return {"status": "success", "username": username}
 
 @app.get("/api/online-users")
 async def get_online_users():
